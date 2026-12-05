@@ -72,11 +72,15 @@ fun TripMateNavGraph(
                 onSaved = {
                     val id = entry.arguments?.getInt("activityId") ?: -1
 
-                    if (id == -1) {
-                        navController.previousBackStackEntry
-                            ?.savedStateHandle
-                            ?.set("message", "Activity added successfully")
+                    val message = if (id == -1) {
+                        "Activity added successfully"
+                    } else {
+                        "Activity updated successfully"
                     }
+
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("message", message)
 
                     navController.popBackStack()
                 }
@@ -124,10 +128,19 @@ fun TripMateNavGraph(
                     type = NavType.IntType
                 }
             )
-        ) {
+        ) { entry ->
+
+            val message by entry.savedStateHandle
+                .getStateFlow<String?>("message", null)
+                .collectAsStateWithLifecycle()
+
             ActivityDetailScreen(
                 onBack = {
                     navController.popBackStack()
+                },
+                message = message,
+                onMessageShown = {
+                    entry.savedStateHandle["message"] = null
                 },
 
                 onEdit = { activityId ->
