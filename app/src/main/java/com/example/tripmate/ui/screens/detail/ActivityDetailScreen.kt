@@ -30,19 +30,34 @@ import com.example.tripmate.ui.components.TripMateTopBar
 import com.example.tripmate.ui.components.TripTagBadge
 import com.example.tripmate.util.formatDate
 import com.example.tripmate.util.money
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
 
 @Composable
 fun ActivityDetailScreen(
     onBack: () -> Unit,
     onEdit: (Int) -> Unit,
     onDeleted: () -> Unit,
-    viewModel: ActivityDetailViewModel = viewModel(factory = ActivityDetailViewModel.Factory),
+    message: String?,
+    onMessageShown: () -> Unit,
+    viewModel: ActivityDetailViewModel =
+        viewModel(factory = ActivityDetailViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     val activity = state.activity
+    val snackbar = remember { SnackbarHostState() }
+
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbar.showSnackbar(message)
+            onMessageShown()
+        }
+    }
 
     Scaffold(
+
         topBar = {
             TripMateTopBar("Activity details", onBack) {
                 if (activity != null) {
@@ -50,6 +65,9 @@ fun ActivityDetailScreen(
                     IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Filled.Delete, "Delete") }
                 }
             }
+        },
+        snackbarHost = {
+            SnackbarHost(snackbar)
         },
     ) { padding ->
         Column(
